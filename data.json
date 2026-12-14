@@ -1,5 +1,13 @@
 {
-  "updates": [],
+  "updates": [
+    {
+      "id": "id-mxmy307gs0e2",
+      "image": "images/uploads/1797232930253-achivement3.jpeg",
+      "date": "2026-12-14",
+      "title": "Award",
+      "text": "from Enadu new paper"
+    }
+  ],
   "toppers": [
     {
       "id": "t1",
