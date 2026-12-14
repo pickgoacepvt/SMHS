@@ -23,5 +23,11 @@
       "image": "images/topper3.png"
     }
   ],
-  "gallery": []
+  "gallery": [
+    {
+      "id": "id-mxmxxbi59u5r",
+      "image": "images/uploads/1797232664957-acchivement.jpeg",
+      "title": "Achivements"
+    }
+  ]
 }
