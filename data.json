@@ -9,11 +9,38 @@
     }
   ],
   "toppers": [
-    { "id": "t1", "name": "Dathri",         "score": "558", "label": "SSC 2025", "image": "images/topper1.png" },
-    { "id": "t2", "name": "Student Two",    "score": "550", "label": "SSC 2025", "image": "images/topper2.png" },
-    { "id": "t3", "name": "Student Three",  "score": "545", "label": "SSC 2025", "image": "images/topper3.png" }
+    {
+      "id": "t1",
+      "name": "Dathri",
+      "score": "558",
+      "label": "SSC 2025",
+      "image": "images/topper1.png"
+    },
+    {
+      "id": "t2",
+      "name": "Student Two",
+      "score": "550",
+      "label": "SSC 2025",
+      "image": "images/topper2.png"
+    },
+    {
+      "id": "t3",
+      "name": "Student Three",
+      "score": "545",
+      "label": "SSC 2025",
+      "image": "images/topper3.png"
+    }
   ],
   "gallery": [
-    { "id": "g1", "title": "School Building", "image": "images/building.png" }
+    {
+      "id": "id-mxmxa30s1g3q",
+      "image": "images/uploads/1797231580876-WhatsApp_Image_2026-12-13_at_1.56.25_PM.jpeg",
+      "title": "annual day"
+    },
+    {
+      "id": "g1",
+      "title": "School Building",
+      "image": "images/building.png"
+    }
   ]
 }
