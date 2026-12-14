@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMHS Admin Panel</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#0f2d52;--navy-dark:#081a30;--gold:#b0862e;--bg:#f4f6f9;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--green:#059669;--red:#dc2626}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5}
+a{color:var(--gold)}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;padding:32px;border-radius:14px;box-shadow:0 20px 40px rgba(15,45,82,.12);width:100%;max-width:400px}
+.login-card h1{font-size:22px;color:var(--navy);margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:14px;margin-bottom:18px}
+.login-card input{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font:inherit}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:none;padding:10px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--navy-dark)}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--border)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.danger{background:var(--red)}
+.login-card .btn{width:100%}
+.msg{font-size:13px;margin-top:10px}
+.msg.ok{color:var(--green)}
+.msg.err{color:var(--red)}
+.small{font-size:12px;color:var(--muted);margin-top:14px}
+.topbar{background:var(--navy-dark);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.topbar a{color:#fff}
+.muted{color:var(--muted)}
+.topbar .muted{color:rgba(255,255,255,.6)}
+.wrap{max-width:960px;margin:24px auto;padding:0 16px;display:grid;gap:18px}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 4px 14px rgba(15,45,82,.06);border:1px solid var(--border)}
+.card h2{font-size:16px;margin-bottom:14px;color:var(--navy)}
+details.card summary{cursor:pointer;font-weight:600;color:var(--navy)}
+details.card[open] summary{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:10px}
+label input,label textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit;color:var(--text)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.tabs{display:flex;gap:8px}
+.tab{background:#fff;border:1px solid var(--border);padding:9px 18px;border-radius:999px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.list{display:grid;gap:10px}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px}
+.item img,.item .thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#eef2f7;flex-shrink:0}
+.item-body{flex:1;min-width:0}
+.item-body strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item-actions{display:flex;gap:8px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.item{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <h1>SMHS Admin</h1>
+    <p id="loginHint">Enter your admin password</p>
+    <form id="loginForm">
+      <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" required>
+      <input type="password" id="loginPass2" placeholder="Confirm password" autocomplete="new-password" hidden>
+      <button type="submit" class="btn" id="loginBtn">Unlock</button>
+    </form>
+    <p id="loginMsg" class="msg"></p>
+    <p class="small"><a href="index.html">← Back to website</a></p>
+  </div>
+</div>
+
+<div id="adminView" hidden>
+  <header class="topbar">
+    <div><strong>SMHS Admin</strong> <span class="muted">· <a href="index.html" target="_blank">View site</a></span></div>
+    <button class="btn ghost" id="logoutBtn">Log out</button>
+  </header>
+
+  <main class="wrap">
+    <details class="card" id="ghCard" open>
+      <summary>GitHub Connection</summary>
+      <div class="grid2">
+        <label>Owner <input id="ghOwner" placeholder="your-username"></label>
+        <label>Repo <input id="ghRepo" placeholder="SMHS-Website"></label>
+        <label>Branch <input id="ghBranch" placeholder="main" value="main"></label>
+        <label>Token <input id="ghToken" type="password" placeholder="github_pat_..."></label>
+      </div>
+      <div class="row">
+        <button class="btn" id="saveGh" type="button">Save connection</button>
+        <button class="btn ghost" id="testGh" type="button">Test &amp; load data</button>
+        <span id="ghMsg" class="msg"></span>
+      </div>
+      <p class="small">Token stays in this browser only (localStorage). Use a fine-grained token with <b>Contents: Read and write</b> limited to this repo.</p>
+    </details>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="updates">Updates</button>
+      <button class="tab" data-tab="toppers">Toppers</button>
+      <button class="tab" data-tab="gallery">Gallery</button>
+    </div>
+
+    <section class="card">
+      <h2 id="formTitle">New update</h2>
+      <form id="itemForm">
+        <div id="fields"></div>
+        <div class="row">
+          <button class="btn" type="submit">Save item</button>
+          <button class="btn ghost" type="button" id="resetForm">Clear</button>
+          <span id="itemMsg" class="msg"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Existing items</h2>
+      <div id="list" class="list"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+'use strict';
+
+const LS_HASH = 'smhs_admin_hash';
+const LS_GH   = 'smhs_gh';
+const LABELS  = { updates: 'update', toppers: 'topper', gallery: 'gallery item' };
+const $ = s => document.querySelector(s);
+const today = () => new Date().toISOString().slice(0, 10);
+
+let data = { updates: [], toppers: [], gallery: [] };
+let fileSha = null;
+let tab = 'updates';
+let editingId = null;
+let gh = { owner: '', repo: '', branch: 'main', token: '' };
+let isSetup = !localStorage.getItem(LS_HASH);
+
+/* ---------- helpers ---------- */
+function escapeHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function genId(){return 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);}
+function formatDate(d){if(!d)return '';const dt=new Date(d);return isNaN(dt)?d:dt.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});}
+
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function b64EncodeUnicode(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+function b64DecodeUnicode(b64){
+  const bin = atob(String(b64).replace(/\s/g,''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function fileToBase64(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result).split(',')[1]);
+    fr.onerror = () => rej(new Error('Could not read file'));
+    fr.readAsDataURL(file);
+  });
+}
+function setGhMsg(t, cls){ const m = $('#ghMsg'); m.textContent = t; m.className = 'msg ' + (cls||''); }
+function setItemMsg(t, cls){ const m = $('#itemMsg'); m.textContent = t; m.className = 'msg ' + (cls||''); }
+
+/* ---------- login ---------- */
+if (isSetup) {
+  $('#loginHint').textContent = 'First time here — create an admin password (min 6 characters).';
+  $('#loginPass').placeholder = 'New password';
+  $('#loginPass2').hidden = false;
+  $('#loginBtn').textContent = 'Create password & unlock';
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = $('#loginMsg');
+  const p1 = $('#loginPass').value;
+  const p2 = $('#loginPass2').value;
+  if (!window.crypto || !crypto.subtle) {
+    msg.textContent = 'Web Crypto unavailable — open this page over https:// or http://localhost.';
+    msg.className = 'msg err';
+    return;
+  }
+  if (isSetup) {
+    if (p1.length < 6) { msg.textContent = 'Password must be at least 6 characters.'; msg.className = 'msg err'; return; }
+    if (p1 !== p2)     { msg.textContent = 'Passwords do not match.'; msg.className = 'msg err'; return; }
+    localStorage.setItem(LS_HASH, await sha256(p1));
+    enterAdmin();
+  } else {
+    if (await sha256(p1) === localStorage.getItem(LS_HASH)) enterAdmin();
+    else { msg.textContent = 'Incorrect password.'; msg.className = 'msg err'; }
+  }
+});
+
+function enterAdmin(){
+  $('#loginView').hidden = true;
+  $('#adminView').hidden = false;
+  initAdmin();
+}
+
+/* ---------- GitHub API ---------- */
+function ghHeaders(){
+  return {
+    'Authorization': 'Bearer ' + gh.token,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+}
+async function ghErr(r){
+  let msg = 'GitHub API ' + r.status;
+  try { const j = await r.json(); if (j.message) msg += ': ' + j.message; } catch(e){}
+  if (r.status === 401) msg += ' — check your token.';
+  if (r.status === 403) msg += ' — token may lack Contents: Read and write.';
+  if (r.status === 404) msg += ' — check owner/repo/branch or token repo access.';
+  if (r.status === 409) msg += ' — data.json changed remotely; reload and retry.';
+  return msg;
+}
+async function ghGetFile(path){
+  const url = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}?ref=${encodeURIComponent(gh.branch)}`;
+  const r = await fetch(url, { headers: ghHeaders() });
+  if (r.status === 404) return { sha: null, content: null };
+  if (!r.ok) throw new Error(await ghErr(r));
+  const j = await r.json();
+  return { sha: j.sha, content: b64DecodeUnicode(j.content || '') };
+}
+async function ghPutFile(path, contentStr, message, sha){
+  const body = { message, content: b64EncodeUnicode(contentStr), branch: gh.branch };
+  if (sha) body.sha = sha;
+  const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error(await ghErr(r));
+  return r.json();
+}
+async function ghPutBinary(path, base64, message){
+  const r = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, content: base64, branch: gh.branch })
+  });
+  if (!r.ok) throw new Error(await ghErr(r));
+  return r.json();
+}
+
+async function loadRemoteData(){
+  const f = await ghGetFile('data.json');
+  if (!f.content) { data = { updates: [], toppers: [], gallery: [] }; fileSha = null; }
+  else {
+    try { data = JSON.parse(f.content); } catch(e){ data = { updates: [], toppers: [], gallery: [] }; }
+    fileSha = f.sha;
+  }
+  data.updates = data.updates || [];
+  data.toppers = data.toppers || [];
+  data.gallery = data.gallery || [];
+  renderList();
+}
+async function saveRemoteData(msg){
+  const json = JSON.stringify(data, null, 2);
+  const res = await ghPutFile('data.json', json, msg || 'Update site data', fileSha);
+  fileSha = res.content.sha;
+}
+async function uploadImage(file){
+  const clean = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const path = `images/uploads/${Date.now()}-${clean}`;
+  await ghPutBinary(path, await fileToBase64(file), 'Upload ' + clean);
+  return path;
+}
+
+/* ---------- form ---------- */
+function renderForm(item){
+  const f = $('#fields');
+  const v = item || {};
+  if (tab === 'updates') {
+    f.innerHTML = `
+      <label>Date <input type="date" name="date" value="${escapeHtml(v.date || today())}" required></label>
+      <label>Title <input name="title" value="${escapeHtml(v.title || '')}" required></label>
+      <label>Description <textarea name="text" rows="4" required>${escapeHtml(v.text || '')}</textarea></label>
+      <label>Image (optional) <input type="file" name="file" accept="image/*"></label>
+      ${v.image ? `<p class="small">Current image: ${escapeHtml(v.image)}</p>` : ''}`;
+  } else if (tab === 'toppers') {
+    f.innerHTML = `
+      <label>Student name <input name="name" value="${escapeHtml(v.name || '')}" required></label>
+      <label>Score <input name="score" value="${escapeHtml(v.score || '')}" required></label>
+      <label>Label (e.g. SSC 2025) <input name="label" value="${escapeHtml(v.label || '')}"></label>
+      <label>Photo <input type="file" name="file" accept="image/*"></label>
+      ${v.image ? `<p class="small">Current image: ${escapeHtml(v.image)}</p>` : ''}`;
+  } else {
+    f.innerHTML = `
+      <label>Title <input name="title" value="${escapeHtml(v.title || '')}" required></label>
+      <label>Image <input type="file" name="file" accept="image/*"></label>
+      ${v.image ? `<p class="small">Current image: ${escapeHtml(v.image)}</p>` : ''}`;
+  }
+}
+
+function renderList(){
+  const el = $('#list');
+  const items = data[tab] || [];
+  if (!items.length) { el.innerHTML = '<p class="muted">No items yet.</p>'; return; }
+  el.innerHTML = items.map(it => {
+    const title = it.title || it.name || '(untitled)';
+    const meta = tab === 'updates' ? formatDate(it.date) : tab === 'toppers' ? 'Score ' + (it.score || '-') : '';
+    return `<div class="item">
+      ${it.image ? `<img src="${escapeHtml(it.image)}" alt="">` : '<div class="thumb"></div>'}
+      <div class="item-body">
+        <strong>${escapeHtml(title)}</strong>
+        <div class="muted small">${escapeHtml(meta)}</div>
+      </div>
+      <div class="item-actions">
+        <button class="btn sm" data-edit="${escapeHtml(it.id)}" type="button">Edit</button>
+        <button class="btn sm danger" data-del="${escapeHtml(it.id)}" type="button">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => startEdit(b.dataset.edit));
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteItem(b.dataset.del));
+}
+
+function startEdit(id){
+  const it = (data[tab] || []).find(x => x.id === id);
+  if (!it) return;
+  editingId = id;
+  $('#formTitle').textContent = 'Edit ' + LABELS[tab];
+  renderForm(it);
+  $('#itemForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function deleteItem(id){
+  if (!confirm('Delete this item?')) return;
+  setItemMsg('Deleting…', '');
+  try {
+    data[tab] = data[tab].filter(x => x.id !== id);
+    await saveRemoteData('Delete ' + LABELS[tab]);
+    renderList();
+    setItemMsg('Deleted ✓', 'ok');
+  } catch (e) { setItemMsg(e.message, 'err'); }
+}
+
+$('#itemForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  setItemMsg('Saving…', '');
+  try {
+    if (!gh.token) throw new Error('Set your GitHub connection first.');
+    const fd = new FormData(e.target);
+    const existing = editingId ? (data[tab] || []).find(x => x.id === editingId) : null;
+    const item = existing ? { ...existing } : { id: genId() };
+
+    const file = fd.get('file');
+    if (file && file.size) item.image = await uploadImage(file);
+
+    if (tab === 'updates') {
+      item.date  = fd.get('date');
+      item.title = (fd.get('title') || '').trim();
+      item.text  = (fd.get('text')  || '').trim();
+    } else if (tab === 'toppers') {
+      item.name  = (fd.get('name')  || '').trim();
+      item.score = (fd.get('score') || '').trim();
+      item.label = (fd.get('label') || '').trim();
+    } else {
+      item.title = (fd.get('title') || '').trim();
+    }
+
+    if (editingId) {
+      const i = data[tab].findIndex(x => x.id === editingId);
+      data[tab][i] = item;
+    } else {
+      data[tab].unshift(item);
+    }
+
+    await saveRemoteData((editingId ? 'Edit ' : 'Add ') + LABELS[tab]);
+    editingId = null;
+    $('#formTitle').textContent = 'New ' + LABELS[tab];
+    renderForm(null);
+    renderList();
+    setItemMsg('Saved ✓', 'ok');
+  } catch (err) {
+    setItemMsg(err.message, 'err');
+  }
+});
+
+$('#resetForm').addEventListener('click', () => {
+  editingId = null;
+  $('#formTitle').textContent = 'New ' + LABELS[tab];
+  renderForm(null);
+  setItemMsg('', '');
+});
+
+/* ---------- tabs / connection ---------- */
+document.querySelectorAll('.tab').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    tab = b.dataset.tab;
+    editingId = null;
+    $('#formTitle').textContent = 'New ' + LABELS[tab];
+    renderForm(null);
+    renderList();
+  });
+});
+
+function readGhInputs(){
+  gh.owner  = $('#ghOwner').value.trim();
+  gh.repo   = $('#ghRepo').value.trim();
+  gh.branch = $('#ghBranch').value.trim() || 'main';
+  gh.token  = $('#ghToken').value.trim();
+}
+$('#saveGh').addEventListener('click', () => {
+  readGhInputs();
+  if (!gh.owner || !gh.repo || !gh.token) { setGhMsg('Owner, repo and token are required.', 'err'); return; }
+  localStorage.setItem(LS_GH, JSON.stringify(gh));
+  setGhMsg('Saved to this browser ✓', 'ok');
+});
+$('#testGh').addEventListener('click', async () => {
+  readGhInputs();
+  if (!gh.owner || !gh.repo || !gh.token) { setGhMsg('Owner, repo and token are required.', 'err'); return; }
+  localStorage.setItem(LS_GH, JSON.stringify(gh));
+  setGhMsg('Testing…', '');
+  try {
+    await loadRemoteData();
+    setGhMsg('Connected ✓ data.json loaded', 'ok');
+  } catch (e) { setGhMsg(e.message, 'err'); }
+});
+$('#logoutBtn').addEventListener('click', () => location.reload());
+
+function initAdmin(){
+  try { gh = Object.assign(gh, JSON.parse(localStorage.getItem(LS_GH) || '{}')); } catch(e){}
+  $('#ghOwner').value  = gh.owner  || '';
+  $('#ghRepo').value   = gh.repo   || '';
+  $('#ghBranch').value = gh.branch || 'main';
+  $('#ghToken').value  = gh.token  || '';
+  renderForm(null);
+  renderList();
+  if (gh.token && gh.owner && gh.repo) {
+    setGhMsg('Connecting…', '');
+    loadRemoteData()
+      .then(() => setGhMsg('Connected ✓', 'ok'))
+      .catch(e => setGhMsg(e.message, 'err'));
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "updates": [
+    {
+      "id": "u1",
+      "date": "2025-06-10",
+      "title": "Admissions Open 2025-26",
+      "text": "Admissions are open for Nursery to Class 10 (English Medium). Visit the school office or call us for details.",
+      "image": "images/building.png"
+    }
+  ],
+  "toppers": [
+    { "id": "t1", "name": "Dathri",         "score": "558", "label": "SSC 2025", "image": "images/topper1.png" },
+    { "id": "t2", "name": "Student Two",    "score": "550", "label": "SSC 2025", "image": "images/topper2.png" },
+    { "id": "t3", "name": "Student Three",  "score": "545", "label": "SSC 2025", "image": "images/topper3.png" }
+  ],
+  "gallery": [
+    { "id": "g1", "title": "School Building", "image": "images/building.png" }
+  ]
+}
